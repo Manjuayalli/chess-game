@@ -36,37 +36,32 @@ constructor(player1: WebSocket, player2: WebSocket){
     from: string,
     to: string
    }){
-    if(this.moveCount % 2 === 0 && socket !== this.player1){
-      return;
-    }
-    if(this.moveCount % 2 === 0 && socket !== this.player2){
-      return;
-    }
+    if (this.moveCount % 2 === 0 && socket !== this.player1) {
+  return; // It's white's turn, but not player1
+}
+if (this.moveCount % 2 === 1 && socket !== this.player2) {
+  return; // It's black's turn, but not player2
+}
+
     //validation 
      try{
       this.board.move(move);
      }catch(e){
-      console.log(e)
+      console.log(e,"error event recieved")
       return;
      }
-     if(this.board.isGameOver()){
-      this.player1.emit(JSON.stringify({
-        type: GAME_OVER,
-        payload:{
-          winner: this.board.turn() === "w"? "black": "white"
-        }
-      }));
-      return
-     }
-     if(this.board.isGameOver()){
-      this.player2.emit(JSON.stringify({
-        type: GAME_OVER,
-        payload:{
-          winner: this.board.turn() === "w" ? "black": "white"
-        }
-      }));
-      return
-     }
+     if (this.board.isGameOver()) {
+  const winner = this.board.turn() === "w" ? "black" : "white";
+  this.player1.send(JSON.stringify({
+    type: GAME_OVER,
+    payload: { winner }
+  }));
+  this.player2.send(JSON.stringify({
+    type: GAME_OVER,
+    payload: { winner }
+  }));
+  return;
+}
 
      if(this.board.moves().length %2 === 0){
       this.player2.send(JSON.stringify({

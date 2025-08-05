@@ -1,58 +1,47 @@
-import type { PieceSymbol, Square,Color } from "chess.js"
+import type { PieceSymbol, Square, Color } from "chess.js";
 import { useState } from "react";
-export const ChessBoard = ({board,socket,setBoard }:{
+
+export const ChessBoard = ({ chess,setBoard, socket,board }: {
+  chess: any;
   setBoard: any;
   board: ({
-    square : Square;
+    square: Square;
     type: PieceSymbol;
-    colour: Color;
+    color: Color;
   } | null)[][];
   socket: WebSocket | null;
 }) => {
-  const [from, setFrom] = useState<Square | null >(null);
-  const [to, setTo] = useState<Square  | null>(null);
-  
-  return<div className="text-white-200">
-     {board.map((row,i) =>{
-      return (
-        <div key={i} className="flex"> 
-          {row.map((cell, j) => {
-            const square = String.fromCharCode(97 + (j % 8)) + "" + (8 - i);
-            console.log("Square:", square, "Cell:", cell);
-            return (
+  const [from, setFrom] = useState<Square | null>(null);
+
+  return (
+    <div className="text-white-200">
+      <div className="flex justify-center">
+        <div className="grid grid-cols-8 gap-1">
+          {board.map((row, rowIndex) => (
+            row.map((square, colIndex) => (
               <div
-                key={square}
-                className={`w-12 h-12 flex items-center justify-center border ${
-                  (i + j) % 2 === 0 ? "bg-gray-200" : "bg-gray-400"
-                }`}
+                key={`${rowIndex}-${colIndex}`}
+                className={`w-16 h-16 flex items-center justify-center ${((rowIndex + colIndex) % 2 === 0) ? 'bg-gray-200' : 'bg-gray-400'}`}
                 onClick={() => {
-                  if (from && to) {
-                    socket?.send(
-                      JSON.stringify({
-                        type: "move",
-                        payload: { from, to: square },
-                      })
-                    );
+                  if (from) {
+                    const move = { from, to: square?.square };
+                    socket?.send(JSON.stringify({ type: "move", payload: { move } }));
                     setFrom(null);
-                    setTo(null);
-                  } else if (!from) {
-                    setFrom(square);
-                  } else {
-                    setTo(square);
+                  } else if (square) {
+                    setFrom(square.square);
                   }
                 }}
               >
-                {cell ? (
-                  <span className={`text-${cell.colour}`}>
-                    {cell.type.toUpperCase()}
+                {square ? (
+                  <span className={`text-${square.color}`}>
+                    {square.type}
                   </span>
                 ) : null}
               </div>
-            );
-          })}
+            ))
+          ))}
         </div>
-      );
-     })}                     
-  </div>    
- 
-}
+      </div>
+    </div>
+  );
+};
